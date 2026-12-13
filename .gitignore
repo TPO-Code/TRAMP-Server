@@ -1,0 +1,8 @@
+# >>> crone shareable configuration >>>
+# Crone: deliberate project configuration lives in .crone/user/ and is
+# shared; everything else in .crone/ is this machine's runtime state and
+# is never committed.
+.crone/*
+!.crone/user/
+!.crone/user/**
+# <<< crone shareable configuration <<<
