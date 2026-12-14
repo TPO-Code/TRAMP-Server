@@ -88,7 +88,9 @@ class RemoteAuthorisationManager private constructor(context: Context) : Authori
             val entry = PendingRequest(spec, decided, notificationId, identityKey, deadline)
             pending[spec.pendingId] = entry
             ledger.record(spec, AuthorisationState.PENDING, now * 1_000_000L)
-            postNotification(entry)
+            try { postNotification(entry) } catch (e: SecurityException) {
+                Log.w(TAG, "notification unavailable; authorisation can be reviewed in TRAMP")
+            }
         }
         handler.postDelayed({ expire(spec.pendingId) }, spec.expiresInMs)
         return object : AuthorisationHandle {
@@ -177,6 +179,7 @@ class RemoteAuthorisationManager private constructor(context: Context) : Authori
             if (!spec.clientHost.isNullOrBlank()) append(" on ").append(spec.clientHost)
         }
         val transport = transportLabel(spec.transport.wire)
+        val local = spec.transport == dev.tramp.core.TransportKind.LOCAL_IPC
         val verified = spec.transportIdentity?.takeIf { it.isNotBlank() }
         val open = PendingIntent.getActivity(
             appContext,
@@ -187,7 +190,7 @@ class RemoteAuthorisationManager private constructor(context: Context) : Authori
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val builder = Notification.Builder(appContext, CHANNEL_ID)
-            .setContentTitle("TRAMP authorisation request")
+            .setContentTitle(if (local) "Allow ${spec.clientName} to use MIDI?" else "TRAMP authorisation request")
             .setContentText("$who · $transport")
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
             .setAutoCancel(true)
@@ -200,13 +203,19 @@ class RemoteAuthorisationManager private constructor(context: Context) : Authori
             .setStyle(
                 Notification.BigTextStyle().bigText(
                     buildString {
-                        append(who).append('\n')
-                        append(transport)
-                        if (verified != null) append(" · ").append("verified ").append(verified)
-                        append('\n')
-                        append("Verification code ").append(spec.verificationCode)
-                        if (!spec.clientHost.isNullOrBlank()) {
-                            append('\n').append("The application and computer names are supplied by the client.")
+                        if (local) {
+                            append("Allow ").append(spec.clientName).append(" to access MIDI through TRAMP?\n")
+                            append("Android application: ").append(verified?.substringBefore(':'))
+                            append("\nYour decision is remembered. You can revoke access in TRAMP settings.")
+                        } else {
+                            append(who).append('\n')
+                            append(transport)
+                            if (verified != null) append(" · ").append("verified ").append(verified)
+                            append('\n')
+                            append("Verification code ").append(spec.verificationCode)
+                            if (!spec.clientHost.isNullOrBlank()) {
+                                append('\n').append("The application and computer names are supplied by the client.")
+                            }
                         }
                     },
                 ),
@@ -295,6 +304,7 @@ class RemoteAuthorisationManager private constructor(context: Context) : Authori
         "network" -> "Wi-Fi"
         "bluetooth" -> "Bluetooth"
         "usb" -> "USB"
+        "local" -> "On this phone"
         else -> kind
     }
 

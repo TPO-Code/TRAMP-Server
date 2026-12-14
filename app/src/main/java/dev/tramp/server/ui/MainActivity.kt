@@ -47,10 +47,16 @@ class MainActivity : Activity() {
         runtime = ServerRuntime.get(applicationContext)
         setContentView(buildUi())
         refresh()
+        if (intent?.action == ACTION_REVIEW_LOCAL_ACCESS && runtime.authorisation.pendingRequests().isNotEmpty()) {
+            // The intent only opens trusted UI; requests come exclusively from verified Binder calls.
+            startActivity(android.content.Intent(this, AuthorisationActivity::class.java))
+            finish()
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        if (runtime.isRunning()) runtime.refreshBluetoothDiscovery()
         refresh()
     }
 
@@ -91,6 +97,23 @@ class MainActivity : Activity() {
             button("Refresh") { refresh() },
         ))
         root.addView(button("Grant MIDI/Bluetooth/notification permissions") { requestRequiredPermissions() })
+
+        root.addView(TextView(this).apply {
+            text = "Local application access"
+            textSize = 18f
+            setPadding(0, 24, 0, 8)
+        })
+        root.addView(TextView(this).apply {
+            text = "Applications signed with this application's certificate are trusted automatically. " +
+                "Other applications ask once. Allow access in the prompt; uncheck an application here to revoke it."
+            textSize = 12f
+        })
+        clientsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(clientsContainer)
+
+        root.addView(button("Review access requests") {
+            startActivity(android.content.Intent(this, AuthorisationActivity::class.java))
+        })
 
         root.addView(TextView(this).apply {
             text = "Network binding"
@@ -212,21 +235,9 @@ class MainActivity : Activity() {
             textSize = 12f
         })
 
-        root.addView(TextView(this).apply {
-            text = "Authorized local applications"
-            textSize = 18f
-            setPadding(0, 24, 0, 8)
-        })
-        root.addView(TextView(this).apply {
-            text = "Applications signed with this application's certificate are trusted automatically. " +
-                "Other applications that declare ${IpcAuthorization.CLIENT_PERMISSION} must be allowed here."
-            textSize = 12f
-        })
-        clientsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(clientsContainer)
-
         val scroll = ScrollView(this)
         scroll.addView(root)
+        scroll.applySystemBarInsets()
         return scroll
     }
 
@@ -442,8 +453,27 @@ class MainActivity : Activity() {
                 "Missing permissions: ${denied.joinToString()}"
             }
             Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            requestBackgroundLocationIfNeeded()
+            runtime.refreshBluetoothDiscovery()
+            refresh()
+        } else if (requestCode == REQUEST_BACKGROUND_LOCATION) {
+            runtime.refreshBluetoothDiscovery()
             refresh()
         }
+    }
+
+    /**
+     * On Android 10/11, BLE scanning from a background service additionally needs background
+     * location. It is requested only after fine location is granted, as Android 11 requires.
+     */
+    private fun requestBackgroundLocationIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+        if (checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED) return
+        requestPermissions(
+            arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
+            REQUEST_BACKGROUND_LOCATION,
+        )
     }
 
     private fun copyConnectionDetails() {
@@ -462,6 +492,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        const val ACTION_REVIEW_LOCAL_ACCESS = "dev.tramp.action.REVIEW_LOCAL_ACCESS"
         private const val REQUEST_PERMISSIONS = 1001
+        private const val REQUEST_BACKGROUND_LOCATION = 1002
     }
 }

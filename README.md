@@ -15,8 +15,11 @@ Part of **TRAMP** (Transport-independent Remote Android MIDI Proxy).
 
 ## What it does
 
-* Discovers MIDI endpoints without opening them; remembered devices are not implied to be
-  reachable.
+* Discovers MIDI endpoints. USB and other native endpoints are opened only for explicit client
+  access; confirmed BLE MIDI peripherals are registered with Android's MIDI subsystem using
+  `MidiManager.openBluetoothDevice()` and that registration handle is retained while the server
+  runs, independently of client connections and port leases. Remembered devices are not implied
+  to be reachable.
 * Exposes stable device identities where the platform supplies them (USB serial / Bluetooth
   address), never treating Android's transient MIDI id as durable.
 * Brokers ports: concurrent TRAMP readers each get an independent copy, concurrent writers are
@@ -188,8 +191,12 @@ devices; the unit tests use those controls. Its devices are marked `simulated: t
 
 ## Known limitations
 
-* Android platform code (USB/BLE discovery, UMP endpoints, screen-off operation) compiles and is
-  wired to `MidiManager`, but no physical MIDI hardware has been available to verify it.
+* BLE MIDI discovery and registration were verified on a Samsung SM-G996U1 (Android 15) with a
+  bonded WIDI Uhost: startup reconciliation of an already-connected peripheral, adapter off/on
+  disconnection and reconnection with the same persisted identity, client close without
+  unregistering the MIDI device, and reconnection while the server ran in the background with the
+  screen off. Android platform code for USB MIDI, UMP endpoints and wide hardware coverage still
+  needs verification with the relevant hardware.
 * The foreground service requires a qualifying runtime permission on Android 14+; without one the
   platform refuses to start it and the service stops instead of running unreported.
 * The network listener binds one site-local IPv4 address only; there is no discovery protocol for
@@ -236,3 +243,10 @@ identity: exactly one resolves automatically, none reports `DEVICE_UNAVAILABLE`,
 same identity replaces the stale unavailable record, so reconnecting does not accumulate duplicate
 pianos. `handle.open` accepts `identity_key` instead of `device_id`, remembers the identity it
 opened, and binds the handle to the endpoint resolved at that moment.
+
+## Local application consent
+
+Local apps ask once using an Allow/Deny prompt and notification. Manage or revoke
+access under **Local application access**, near the top of the server settings.
+See [local app authorization](docs/local-app-authorisation.md) for behavior, client
+foreground integration and the checks run on the Samsung phone.

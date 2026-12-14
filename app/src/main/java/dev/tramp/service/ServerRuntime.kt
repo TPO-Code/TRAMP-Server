@@ -12,6 +12,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.util.Log
 import dev.tramp.backend.AndroidMidiBackend
+import dev.tramp.backend.KnownBluetoothMidiIdentity
 import dev.tramp.backend.MidiBackend
 import dev.tramp.backend.SimulatedBackend
 import dev.tramp.core.ClientTrustStore
@@ -22,6 +23,7 @@ import dev.tramp.core.SystemClock
 import dev.tramp.core.TrustedClient
 import dev.tramp.core.singleThreadExecutor
 import dev.tramp.ipc.IpcAuthorization
+import dev.tramp.protocol.IdentityScope
 import dev.tramp.transport.BluetoothRfcommListener
 import dev.tramp.transport.GeneratedCertificate
 import dev.tramp.transport.NsdAdvertiser
@@ -54,6 +56,12 @@ class ServerRuntime private constructor(context: Context) {
     val trust: ClientTrustStore = FileClientTrustStore(appContext)
     /** Presents interactive authorisation requests and records their lifecycle states. */
     val authorisation = RemoteAuthorisationManager.get(appContext)
+    val localAuthorisation = dev.tramp.ipc.LocalAuthorisationRequests(
+        authorisation, ipcAuthorization::candidatesForUid, ipcAuthorization::ownsKey,
+        { key -> settings.setAuthorizedClient(key, true) },
+        { key -> settings.setAuthorizedClient(key, false) }, settings::isClientDenied,
+        { settings.serverId }, { settings.serverName },
+    )
     /** Remembered hardware identities; survives restarts, updates and reboots. */
     private val identityStore: FileIdentityPersistence by lazy { FileIdentityPersistence.default(appContext) }
 
@@ -106,7 +114,11 @@ class ServerRuntime private constructor(context: Context) {
         lastError = null
         val clock = SystemClock()
         val backends = ArrayList<MidiBackend>()
-        val native = AndroidMidiBackend(appContext)
+        val native = AndroidMidiBackend(
+            context = appContext,
+            log = { message -> Log.d(TAG, message) },
+            knownBluetoothIdentities = { knownBluetoothMidiIdentities() },
+        )
         androidBackend = native
         backends.add(native)
         if (settings.simulationEnabled) {
@@ -488,6 +500,32 @@ class ServerRuntime private constructor(context: Context) {
 
     @Synchronized
     fun serverCore(): ServerCore? = core
+
+    /**
+     * Re-evaluates Bluetooth permissions and adapter state after a runtime permission decision
+     * or when the configuration activity resumes. Safe when the server is not running.
+     */
+    @Synchronized
+    fun refreshBluetoothDiscovery() {
+        androidBackend?.onPermissionsChanged()
+    }
+
+    /** Persisted stable Bluetooth MIDI identities used for event-driven reconnection. */
+    private fun knownBluetoothMidiIdentities(): List<KnownBluetoothMidiIdentity> {
+        val stored = try {
+            identityStore.load()
+        } catch (e: Throwable) {
+            Log.w(TAG, "identity store could not be read for Bluetooth reconciliation: ${e.message}")
+            return emptyList()
+        }
+        return stored
+            .filter { record ->
+                record.scope == IdentityScope.BLUETOOTH &&
+                    record.stable &&
+                    record.key.startsWith("bt:")
+            }
+            .map { record -> KnownBluetoothMidiIdentity(record.key, record.remembered) }
+    }
 
     @Synchronized
     fun status(): CoreStatus? = core?.status()

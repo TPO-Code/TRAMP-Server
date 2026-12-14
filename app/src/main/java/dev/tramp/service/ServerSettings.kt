@@ -82,13 +82,26 @@ class ServerSettings(context: Context) {
     fun authorizedClients(): Set<String> =
         prefs.getStringSet(KEY_AUTHORIZED_CLIENTS, emptySet())?.toSet() ?: emptySet()
 
+    @Synchronized
     fun setAuthorizedClient(key: String, allowed: Boolean) {
         val current = authorizedClients().toMutableSet()
         if (allowed) current.add(key) else current.remove(key)
-        prefs.edit().putStringSet(KEY_AUTHORIZED_CLIENTS, current).apply()
+        val denied = prefs.getStringSet(KEY_DENIED_CLIENTS, emptySet()).orEmpty().toMutableSet()
+        if (allowed) denied.remove(key) else denied.add(key)
+        prefs.edit().putStringSet(KEY_AUTHORIZED_CLIENTS, current)
+            .putStringSet(KEY_DENIED_CLIENTS, denied).apply()
     }
 
     fun isAuthorizedClient(key: String): Boolean = authorizedClients().contains(key)
+    fun isClientDenied(key: String): Boolean = prefs.getStringSet(KEY_DENIED_CLIENTS, emptySet()).orEmpty().contains(key)
+
+    fun observeAuthorization(onChanged: () -> Unit): java.io.Closeable {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == KEY_AUTHORIZED_CLIENTS) onChanged()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        return java.io.Closeable { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     private fun newServerId(): String = "server-" + generateToken().substring(0, 16)
 
@@ -109,5 +122,6 @@ class ServerSettings(context: Context) {
         private const val KEY_SIMULATION = "simulation_enabled"
         private const val KEY_TOKEN = "access_token"
         private const val KEY_AUTHORIZED_CLIENTS = "authorized_clients"
+        private const val KEY_DENIED_CLIENTS = "denied_clients"
     }
 }

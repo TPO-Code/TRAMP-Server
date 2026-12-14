@@ -2033,6 +2033,7 @@ class ServerCore(
         val nowLease = clock.leaseNs()
         val nowMidi = clock.monoNs().toULong()
         val changed = previous == null || previous.device != device || !previous.available
+        val identityKnown = identities.containsKey(device.identity.key)
         entry.device = device
         entry.available = !lost
         entry.removed = false
@@ -2041,7 +2042,24 @@ class ServerCore(
         if (changed) {
             entry.revision = ++revision
             entry.lastSeenNs = nowMidi
-            broadcastDeviceChanged(entry)
+            val notified = broadcastDeviceChanged(entry)
+            when {
+                previous == null -> log(
+                    "endpoint ${device.id} available (transport=${device.transport}, " +
+                        "identity=${device.identity.key}, " +
+                        (if (identityKnown) "existing TRAMP identity" else "new TRAMP identity") +
+                        "); device.changed dispatched to $notified client(s)",
+                )
+                !previous.available -> log(
+                    "endpoint ${device.id} available again (identity=${device.identity.key}, " +
+                        (if (identityKnown) "existing TRAMP identity" else "new TRAMP identity") +
+                        "); device.changed dispatched to $notified client(s)",
+                )
+                else -> log(
+                    "endpoint ${device.id} updated (identity=${device.identity.key}); " +
+                        "device.changed dispatched to $notified client(s)",
+                )
+            }
         }
         publishIdentity(device.identity.key)
     }
@@ -2287,7 +2305,11 @@ class ServerCore(
             availability = Availability.UNAVAILABLE,
             nativeConnection = NativeConnection.DISCONNECTED,
         )
-        broadcastDeviceChanged(entry)
+        val notified = broadcastDeviceChanged(entry)
+        log(
+            "endpoint $deviceId unavailable (identity=${entry.identityKey} retained); " +
+                "device.changed dispatched to $notified client(s)",
+        )
         publishIdentity(entry.identityKey)
         // An endpoint-scoped identity is never remembered: with no endpoint it means nothing.
         if (!entry.device.identity.stable) pruneIdentityIfUnobserved(entry.identityKey)
@@ -2342,7 +2364,7 @@ class ServerCore(
         }
     }
 
-    private fun broadcastDeviceChanged(entry: DeviceEntry) {
+    private fun broadcastDeviceChanged(entry: DeviceEntry): Int {
         val record = Wire.event(
             "device.changed",
             Json.obj(
@@ -2350,10 +2372,12 @@ class ServerCore(
                 "device" to deviceInfo(entry).toJson(),
             ),
         )
+        var notified = 0
         for (connection in connections.values.toList()) {
             if (!connection.negotiated) continue
-            sendRaw(connection, record)
+            if (sendRaw(connection, record) != SendResult.FAILED) notified += 1
         }
+        return notified
     }
 
     /** Announces a registry removal, which is distinct from a device becoming unavailable. */

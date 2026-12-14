@@ -35,16 +35,19 @@ class TrampService : Service() {
     private val runtime by lazy { ServerRuntime.get(applicationContext) }
     private val clients = ConcurrentHashMap<Int, IpcClient>()
     private val nextConnectionId = AtomicInteger(1)
+    private var authorizationObserver: java.io.Closeable? = null
 
     private val binder = object : ITrampService.Stub() {
         override fun open(callback: ITrampServiceCallback?): Int {
             val uid = Binder.getCallingUid()
+            if (callback == null) throw IllegalArgumentException("a callback is required")
             if (!runtime.ipcAuthorization.isAuthorized(uid)) {
-                throw SecurityException("caller UID $uid is not authorized to use TRAMP")
+                val identity = Binder.clearCallingIdentity()
+                try { runtime.localAuthorisation.request(uid) } finally { Binder.restoreCallingIdentity(identity) }
+                throw SecurityException("Authorization required: allow this application in the TRAMP prompt or notification")
             }
             val core = runtime.serverCore()
                 ?: throw IllegalStateException("the TRAMP service is not running")
-            if (callback == null) throw IllegalArgumentException("a callback is required")
             val localId = nextConnectionId.getAndIncrement()
             val client = IpcClient(localId, uid, callback, core)
             val connectionId = core.openConnection(
@@ -71,6 +74,10 @@ class TrampService : Service() {
                 ?: throw IllegalArgumentException("unknown connection $connectionId")
             if (Binder.getCallingUid() != client.uid) {
                 throw SecurityException("a connection belongs to the UID that opened it")
+            }
+            if (!runtime.ipcAuthorization.isAuthorized(client.uid)) {
+                client.close("local authorization revoked")
+                throw SecurityException("Local application authorization revoked")
             }
             val coreConnection = client.connectionId
                 ?: throw IllegalStateException("connection is closed")
@@ -99,6 +106,10 @@ class TrampService : Service() {
     override fun onCreate() {
         super.onCreate()
         createChannel()
+        authorizationObserver = runtime.settings.observeAuthorization {
+            clients.values.toList().filterNot { runtime.ipcAuthorization.isAuthorized(it.uid) }
+                .forEach { it.close("local authorization revoked") }
+        }
     }
 
     /**
@@ -139,6 +150,8 @@ class TrampService : Service() {
     }
 
     override fun onDestroy() {
+        authorizationObserver?.close()
+        authorizationObserver = null
         clients.values.toList().forEach { it.close("service shutting down") }
         clients.clear()
         runtime.stop()

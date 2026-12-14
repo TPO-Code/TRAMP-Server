@@ -51,32 +51,28 @@ class IpcAuthorization(
      * explicit authorization. Same-signature packages are already trusted and are not listed.
      */
     fun candidateClients(): List<CandidateClient> {
-        val result = ArrayList<CandidateClient>()
         val packages = try {
-            context.packageManager.getInstalledPackages(PackageManager.GET_PERMISSIONS)
-        } catch (e: Exception) {
-            emptyList()
-        }
-        for (info in packages) {
-            if (info.packageName == context.packageName) continue
-            val requested = info.requestedPermissions ?: continue
-            if (!requested.contains(CLIENT_PERMISSION)) continue
-            if (isSameSignature(info.packageName)) continue
-            val key = clientKey(info.packageName) ?: continue
-            result.add(
-                CandidateClient(
-                    packageName = info.packageName,
-                    label = try {
-                        context.packageManager.getApplicationLabel(info.applicationInfo!!).toString()
-                    } catch (e: Exception) {
-                        info.packageName
-                    },
-                    key = key,
-                    authorized = settings.isAuthorizedClient(key),
-                ),
-            )
-        }
-        return result.sortedBy { it.label.lowercase() }
+            context.packageManager.getInstalledPackages(PackageManager.GET_PERMISSIONS).map { it.packageName }
+        } catch (e: Exception) { emptyList() }
+        return packages.mapNotNull { candidate(it) }.sortedBy { it.label.lowercase() }
+    }
+
+    /** Resolve only packages belonging to the kernel-supplied Binder UID. */
+    fun candidatesForUid(uid: Int): List<CandidateClient> =
+        (context.packageManager.getPackagesForUid(uid) ?: emptyArray()).mapNotNull { candidate(it) }
+
+    fun ownsKey(uid: Int, key: String): Boolean = candidatesForUid(uid).any { it.key == key }
+
+    private fun candidate(packageName: String): CandidateClient? {
+        if (packageName == context.packageName || isSameSignature(packageName)) return null
+        return try {
+            val info = context.packageManager.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
+            if (info.requestedPermissions?.contains(CLIENT_PERMISSION) != true) return null
+            val key = clientKey(packageName) ?: return null
+            CandidateClient(packageName,
+                context.packageManager.getApplicationLabel(info.applicationInfo!!).toString(),
+                key, settings.isAuthorizedClient(key))
+        } catch (e: Exception) { null }
     }
 
     data class CandidateClient(

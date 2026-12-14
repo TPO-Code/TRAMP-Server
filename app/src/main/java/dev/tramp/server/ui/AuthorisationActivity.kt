@@ -38,6 +38,7 @@ class AuthorisationActivity : Activity() {
             setPadding(dp(24), dp(24), dp(24), dp(24))
         }
         scroll.addView(list)
+        scroll.applySystemBarInsets()
         setContentView(scroll)
         render(intent?.getStringExtra(EXTRA_PENDING_ID))
     }
@@ -70,6 +71,10 @@ class AuthorisationActivity : Activity() {
     }
 
     private fun addRequest(request: AuthorisationRequestSpec) {
+        if (request.transport == dev.tramp.core.TransportKind.LOCAL_IPC) {
+            addLocalRequest(request)
+            return
+        }
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(12), 0, dp(12))
@@ -140,6 +145,42 @@ class AuthorisationActivity : Activity() {
                 }
             },
         )
+        card.addView(row)
+        list.addView(card)
+    }
+
+    private fun addLocalRequest(request: AuthorisationRequestSpec) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(16), 0, dp(16))
+        }
+        card.addView(TextView(this).apply {
+            text = "Allow ${request.clientName} to access MIDI through TRAMP?"
+            textSize = 22f
+        })
+        card.addView(TextView(this).apply {
+            text = "Application: ${request.transportIdentity?.substringBefore(':')}\n\n" +
+                "This lets the application receive your MIDI performance and send MIDI messages. " +
+                "Android verified this application's identity.\n\n" +
+                "Your decision is remembered. Change it at any time under Local application access in TRAMP."
+            textSize = 16f
+            setPadding(0, dp(16), 0, dp(16))
+        })
+        val row = LinearLayout(this)
+        row.addView(Button(this).apply {
+            text = "Allow"
+            setOnClickListener {
+                if (manager.approve(request.pendingId) && manager.pendingRequests().isEmpty()) finish()
+                else render(null)
+            }
+        })
+        row.addView(Button(this).apply {
+            text = "Deny"
+            setOnClickListener {
+                if (manager.deny(request.pendingId) && manager.pendingRequests().isEmpty()) finish()
+                else render(null)
+            }
+        })
         card.addView(row)
         list.addView(card)
     }

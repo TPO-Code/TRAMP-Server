@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.tramp.localauthtest">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36" />
+    <uses-permission android:name="dev.tramp.permission.USE_TRAMP" />
+    <queries><package android:name="dev.tramp.server" /></queries>
+    <application android:label="TRAMP consent test" android:debuggable="true">
+        <activity android:name="dev.tramp.localauthtest.ConsentActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
