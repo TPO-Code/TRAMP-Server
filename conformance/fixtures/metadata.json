@@ -1,0 +1,290 @@
+{
+  "fixture": "metadata",
+  "spec_revision": "0.6.0",
+  "cases": [
+    {
+      "name": "complete_byte_stream_device",
+      "kind": "device_info",
+      "valid": true,
+      "device": {
+        "id": "usb:1234:0002:serial-a1b2",
+        "name": "MIDI endpoint",
+        "identity_stability": "persistent",
+        "availability": "available",
+        "native_connection": "disconnected",
+        "tramp_open": false,
+        "last_seen_ns": "12345678900",
+        "metadata_state": "complete",
+        "revision": "42",
+        "transport": "usb",
+        "format": "midi1_bytes",
+        "default_protocol": "midi1",
+        "active_protocol": "unknown",
+        "native_protocol_code": 1,
+        "ports": [
+          {
+            "id": "in0",
+            "direction": "input",
+            "number": 0,
+            "name": null,
+            "availability": "available",
+            "occupancy": "free",
+            "tramp_leases": 0
+          },
+          {
+            "id": "out0",
+            "direction": "output",
+            "number": 0,
+            "name": null,
+            "availability": "available",
+            "occupancy": "free",
+            "tramp_leases": 0
+          }
+        ]
+      },
+      "expect": {
+        "availability": "available",
+        "identity_stability": "persistent",
+        "format": "midi1_bytes",
+        "default_protocol": "midi1",
+        "simulated": false,
+        "port_count": 2,
+        "port_directions": ["input", "output"]
+      }
+    },
+    {
+      "name": "partial_bluetooth_metadata",
+      "kind": "device_info",
+      "valid": true,
+      "device": {
+        "id": "ble:AA:BB:CC:DD:EE:FF",
+        "name": null,
+        "identity_stability": "uncertain",
+        "availability": "unknown",
+        "native_connection": "unknown",
+        "tramp_open": false,
+        "last_seen_ns": null,
+        "metadata_state": "partial",
+        "revision": "43",
+        "format": "unknown",
+        "default_protocol": "unknown",
+        "active_protocol": "unknown",
+        "native_protocol_code": null,
+        "ports": null
+      },
+      "expect": {
+        "availability": "unknown",
+        "identity_stability": "uncertain",
+        "format": "unknown",
+        "default_protocol": "unknown",
+        "simulated": false,
+        "port_count": null,
+        "port_directions": null
+      }
+    },
+    {
+      "name": "ump_midi2_device",
+      "kind": "device_info",
+      "valid": true,
+      "device": {
+        "id": "virtual:ump-demo",
+        "name": "UMP demo",
+        "identity_stability": "ephemeral",
+        "availability": "available",
+        "native_connection": "connected",
+        "tramp_open": true,
+        "last_seen_ns": "90000000000",
+        "metadata_state": "complete",
+        "revision": "44",
+        "transport": "virtual",
+        "format": "ump",
+        "default_protocol": "midi2",
+        "active_protocol": "midi2",
+        "native_protocol_code": 17,
+        "ports": [
+          {
+            "id": "in0",
+            "direction": "input",
+            "number": 0,
+            "name": "UMP in",
+            "availability": "available",
+            "occupancy": "tramp",
+            "tramp_leases": 1
+          },
+          {
+            "id": "out0",
+            "direction": "output",
+            "number": 0,
+            "name": "UMP out",
+            "availability": "available",
+            "occupancy": "shared",
+            "tramp_leases": 2
+          }
+        ]
+      },
+      "expect": {
+        "availability": "available",
+        "identity_stability": "ephemeral",
+        "format": "ump",
+        "default_protocol": "midi2",
+        "simulated": false,
+        "port_count": 2,
+        "port_directions": ["input", "output"]
+      }
+    },
+    {
+      "name": "external_writer_contention",
+      "kind": "device_info",
+      "valid": true,
+      "device": {
+        "id": "usb:1234:0002:serial-a1b2",
+        "name": "MIDI endpoint",
+        "identity_stability": "persistent",
+        "availability": "available",
+        "native_connection": "connected",
+        "tramp_open": false,
+        "last_seen_ns": "12345679999",
+        "metadata_state": "complete",
+        "revision": "45",
+        "transport": "usb",
+        "format": "midi1_bytes",
+        "default_protocol": "midi1",
+        "active_protocol": "unknown",
+        "native_protocol_code": 1,
+        "ports": [
+          {
+            "id": "in0",
+            "direction": "input",
+            "number": 0,
+            "name": null,
+            "availability": "available",
+            "occupancy": "external",
+            "tramp_leases": 0
+          },
+          {
+            "id": "out0",
+            "direction": "output",
+            "number": 0,
+            "name": null,
+            "availability": "available",
+            "occupancy": "free",
+            "tramp_leases": 0
+          }
+        ]
+      },
+      "expect": {
+        "availability": "available",
+        "identity_stability": "persistent",
+        "format": "midi1_bytes",
+        "default_protocol": "midi1",
+        "simulated": false,
+        "port_count": 2,
+        "port_directions": ["input", "output"]
+      }
+    },
+    {
+      "name": "simulated_device",
+      "kind": "device_info",
+      "valid": true,
+      "device": {
+        "id": "sim:synth-a",
+        "name": "Simulated synth A",
+        "identity_stability": "persistent",
+        "availability": "available",
+        "native_connection": "unknown",
+        "tramp_open": false,
+        "last_seen_ns": "1000",
+        "metadata_state": "complete",
+        "revision": "46",
+        "transport": "simulated",
+        "format": "midi1_bytes",
+        "default_protocol": "midi1",
+        "active_protocol": "unknown",
+        "native_protocol_code": null,
+        "simulated": true,
+        "ports": [
+          {
+            "id": "in0",
+            "direction": "input",
+            "number": 0,
+            "name": "Sim in",
+            "availability": "available",
+            "occupancy": "free",
+            "tramp_leases": 0
+          },
+          {
+            "id": "out0",
+            "direction": "output",
+            "number": 0,
+            "name": "Sim out",
+            "availability": "available",
+            "occupancy": "free",
+            "tramp_leases": 0
+          }
+        ]
+      },
+      "expect": {
+        "availability": "available",
+        "identity_stability": "persistent",
+        "format": "midi1_bytes",
+        "default_protocol": "midi1",
+        "simulated": true,
+        "port_count": 2,
+        "port_directions": ["input", "output"]
+      }
+    },
+    {
+      "name": "missing_required_field",
+      "kind": "device_info",
+      "valid": false,
+      "reason": "MISSING_FIELD",
+      "device": {
+        "id": "usb:broken",
+        "identity_stability": "persistent",
+        "availability": "available",
+        "native_connection": "unknown",
+        "tramp_open": false,
+        "last_seen_ns": null,
+        "metadata_state": "complete",
+        "revision": "47",
+        "format": "midi1_bytes",
+        "default_protocol": "midi1",
+        "active_protocol": "unknown",
+        "native_protocol_code": null,
+        "ports": []
+      }
+    },
+    {
+      "name": "invalid_port_direction",
+      "kind": "device_info",
+      "valid": false,
+      "reason": "INVALID_ENVELOPE",
+      "device": {
+        "id": "usb:broken2",
+        "name": "Broken",
+        "identity_stability": "persistent",
+        "availability": "available",
+        "native_connection": "unknown",
+        "tramp_open": false,
+        "last_seen_ns": null,
+        "metadata_state": "complete",
+        "revision": "48",
+        "format": "midi1_bytes",
+        "default_protocol": "midi1",
+        "active_protocol": "unknown",
+        "native_protocol_code": null,
+        "ports": [
+          {
+            "id": "x0",
+            "direction": "sideways",
+            "number": 0,
+            "name": null,
+            "availability": "available",
+            "occupancy": "free",
+            "tramp_leases": 0
+          }
+        ]
+      }
+    }
+  ]
+}

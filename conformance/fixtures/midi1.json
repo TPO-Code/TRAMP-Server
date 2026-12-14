@@ -1,0 +1,203 @@
+{
+  "fixture": "midi1",
+  "spec_revision": "0.6.0",
+  "cases": [
+    {
+      "name": "note_on",
+      "kind": "transaction",
+      "hex": "903c64",
+      "valid": true,
+      "notes": "Note on, channel 1, note 60, velocity 100."
+    },
+    {
+      "name": "note_on_running_status",
+      "kind": "transaction",
+      "hex": "903c643e64",
+      "valid": true,
+      "notes": "Two note-ons using running status inside one transaction."
+    },
+    {
+      "name": "note_off_with_velocity",
+      "kind": "transaction",
+      "hex": "803c40",
+      "valid": true
+    },
+    {
+      "name": "poly_pressure",
+      "kind": "transaction",
+      "hex": "a03c64",
+      "valid": true
+    },
+    {
+      "name": "control_change",
+      "kind": "transaction",
+      "hex": "b00764",
+      "valid": true
+    },
+    {
+      "name": "program_change",
+      "kind": "transaction",
+      "hex": "c005",
+      "valid": true
+    },
+    {
+      "name": "program_change_running_status",
+      "kind": "transaction",
+      "hex": "c00506",
+      "valid": true,
+      "notes": "Two program changes: a one-data-byte message with running status."
+    },
+    {
+      "name": "channel_pressure",
+      "kind": "transaction",
+      "hex": "d07f",
+      "valid": true
+    },
+    {
+      "name": "pitch_bend",
+      "kind": "transaction",
+      "hex": "e00040",
+      "valid": true
+    },
+    {
+      "name": "sysex_complete",
+      "kind": "transaction",
+      "hex": "f07e7f090100f7",
+      "valid": true
+    },
+    {
+      "name": "sysex_with_interleaved_realtime",
+      "kind": "transaction",
+      "hex": "f07ef87e7f09faf7",
+      "valid": true,
+      "notes": "Real-time bytes may appear inside SysEx without ending it."
+    },
+    {
+      "name": "realtime_only",
+      "kind": "transaction",
+      "hex": "f8",
+      "valid": true
+    },
+    {
+      "name": "realtime_interleaved_in_channel_message",
+      "kind": "transaction",
+      "hex": "903c64fafef8",
+      "valid": true,
+      "notes": "Real-time bytes do not disturb message or running-status state."
+    },
+    {
+      "name": "mtc_quarter_frame",
+      "kind": "transaction",
+      "hex": "f101",
+      "valid": true
+    },
+    {
+      "name": "song_position",
+      "kind": "transaction",
+      "hex": "f20040",
+      "valid": true
+    },
+    {
+      "name": "song_select",
+      "kind": "transaction",
+      "hex": "f305",
+      "valid": true
+    },
+    {
+      "name": "tune_request",
+      "kind": "transaction",
+      "hex": "f6",
+      "valid": true
+    },
+    {
+      "name": "sysex_then_channel_message",
+      "kind": "transaction",
+      "hex": "f07e7f0901f7903c64",
+      "valid": true
+    },
+    {
+      "name": "several_messages",
+      "kind": "transaction",
+      "hex": "903c64803c40b00700",
+      "valid": true
+    },
+    {
+      "name": "empty_transaction",
+      "kind": "transaction",
+      "hex": "",
+      "valid": false,
+      "reason": "EMPTY"
+    },
+    {
+      "name": "data_without_status",
+      "kind": "transaction",
+      "hex": "3c64",
+      "valid": false,
+      "reason": "DATA_WITHOUT_STATUS",
+      "notes": "A transaction must not depend on a previous writer's running status."
+    },
+    {
+      "name": "incomplete_channel_message",
+      "kind": "transaction",
+      "hex": "903c",
+      "valid": false,
+      "reason": "INCOMPLETE_MESSAGE"
+    },
+    {
+      "name": "status_before_message_complete",
+      "kind": "transaction",
+      "hex": "903c9040",
+      "valid": false,
+      "reason": "INCOMPLETE_MESSAGE"
+    },
+    {
+      "name": "status_inside_data",
+      "kind": "transaction",
+      "hex": "90f03c",
+      "valid": false,
+      "reason": "INCOMPLETE_MESSAGE"
+    },
+    {
+      "name": "sysex_unterminated",
+      "kind": "transaction",
+      "hex": "f07e7f0901",
+      "valid": false,
+      "reason": "SYSEX_UNTERMINATED"
+    },
+    {
+      "name": "lone_end_of_sysex",
+      "kind": "transaction",
+      "hex": "f7",
+      "valid": false,
+      "reason": "UNEXPECTED_EOX"
+    },
+    {
+      "name": "undefined_status_f4",
+      "kind": "transaction",
+      "hex": "f4",
+      "valid": false,
+      "reason": "UNDEFINED_STATUS"
+    },
+    {
+      "name": "undefined_status_f5",
+      "kind": "transaction",
+      "hex": "f5",
+      "valid": false,
+      "reason": "UNDEFINED_STATUS"
+    },
+    {
+      "name": "running_status_cleared_by_sysex",
+      "kind": "transaction",
+      "hex": "f07ef73e64",
+      "valid": false,
+      "reason": "DATA_WITHOUT_STATUS"
+    },
+    {
+      "name": "running_status_cleared_by_system_common",
+      "kind": "transaction",
+      "hex": "f2010101",
+      "valid": false,
+      "reason": "DATA_WITHOUT_STATUS"
+    }
+  ]
+}

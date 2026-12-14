@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Foreground service suitable for continued operation while the screen is off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Autonomous operation: restart a deliberately enabled server after a reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Wi-Fi/LAN transport. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Bluetooth LE MIDI discovery and connection. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION"
+        android:maxSdkVersion="30" />
+
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+    <!-- Native desktop USB transport (Android Open Accessory, device role). -->
+    <uses-feature android:name="android.hardware.usb.accessory" android:required="false" />
+
+    <!--
+      Declared by client applications that want the operator to authorize them explicitly.
+      Same-signature applications are trusted without this grant.
+    -->
+    <permission
+        android:name="dev.tramp.permission.USE_TRAMP"
+        android:label="Use TRAMP"
+        android:protectionLevel="normal" />
+
+    <!--
+      Only this application may answer an authorisation notification: the Allow/Deny
+      broadcast receiver is registered with this signature-level permission, so another
+      application on the device cannot approve a client on the operator's behalf.
+    -->
+    <permission
+        android:name="dev.tramp.permission.AUTHORISE_CLIENT"
+        android:label="Answer TRAMP authorisation requests"
+        android:protectionLevel="signature" />
+
+    <application
+        android:label="TRAMP"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:label="TRAMP">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Activity-based confirmation, including on the lock screen. -->
+        <activity
+            android:name="dev.tramp.server.ui.AuthorisationActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:label="TRAMP authorisation"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <service
+            android:name="dev.tramp.service.TrampService"
+            android:exported="true"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!--
+          Post-unlock autonomous start. The server's token, trust store and TLS identity are
+          credential-protected, so the receiver runs after the first unlock rather than at
+          locked boot; credential storage is never weakened to start earlier.
+        -->
+        <receiver
+            android:name="dev.tramp.service.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

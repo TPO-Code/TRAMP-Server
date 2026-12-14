@@ -1,0 +1,94 @@
+{
+  "fixture": "timing",
+  "spec_revision": "0.6.0",
+  "cases": [
+    {
+      "name": "immediate_write",
+      "kind": "schedule",
+      "now_ns": "1000",
+      "at_ns": null,
+      "max_schedule_ahead_ms": 30000,
+      "expect": "accept"
+    },
+    {
+      "name": "future_at_exact_horizon",
+      "kind": "schedule",
+      "now_ns": "1000",
+      "at_ns": "30001000",
+      "max_schedule_ahead_ms": 30000,
+      "expect": "accept"
+    },
+    {
+      "name": "future_beyond_horizon",
+      "kind": "schedule",
+      "now_ns": "1000",
+      "at_ns": "30001001",
+      "max_schedule_ahead_ms": 30000,
+      "expect": "SCHEDULE_RANGE"
+    },
+    {
+      "name": "past_timestamp",
+      "kind": "schedule",
+      "now_ns": "1000",
+      "at_ns": "999",
+      "max_schedule_ahead_ms": 30000,
+      "expect": "TIME_IN_PAST"
+    },
+    {
+      "name": "at_now_is_immediate",
+      "kind": "schedule",
+      "now_ns": "1000",
+      "at_ns": "1000",
+      "max_schedule_ahead_ms": 30000,
+      "expect": "accept"
+    },
+    {
+      "name": "beyond_u64_range_is_rejected",
+      "kind": "schedule",
+      "now_ns": "0",
+      "at_ns": "18446744073709551616",
+      "max_schedule_ahead_ms": 30000,
+      "expect": "INVALID_REQUEST"
+    },
+    {
+      "name": "huge_future_timestamp_is_out_of_range",
+      "kind": "schedule",
+      "now_ns": "0",
+      "at_ns": "12345678901234569",
+      "max_schedule_ahead_ms": 30000,
+      "expect": "SCHEDULE_RANGE"
+    },
+    {
+      "name": "same_handle_later_is_accepted",
+      "kind": "ordering",
+      "previous_due_ns": "5000",
+      "new_due_ns": "6000",
+      "same_handle": true,
+      "expect": "accept"
+    },
+    {
+      "name": "same_handle_equal_due_time_is_accepted",
+      "kind": "ordering",
+      "previous_due_ns": "5000",
+      "new_due_ns": "5000",
+      "same_handle": true,
+      "expect": "accept"
+    },
+    {
+      "name": "same_handle_overtake_is_rejected",
+      "kind": "ordering",
+      "previous_due_ns": "5000",
+      "new_due_ns": "4000",
+      "same_handle": true,
+      "expect": "SCHEDULE_RANGE"
+    },
+    {
+      "name": "different_handle_overtake_is_allowed",
+      "kind": "ordering",
+      "previous_due_ns": "5000",
+      "new_due_ns": "1000",
+      "same_handle": false,
+      "expect": "accept"
+    }
+  ]
+}

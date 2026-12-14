@@ -1,0 +1,158 @@
+{
+  "fixture": "identity",
+  "spec_revision": "0.6.0",
+  "identities": [
+    {
+      "name": "usb_model_identity_serialless",
+      "identity": {
+        "key": "usb:0499:160f",
+        "scope": "model",
+        "stable": true,
+        "vendor_id": 1177,
+        "product_id": 5647,
+        "serial_present": false,
+        "manufacturer": "Yamaha Corporation",
+        "model": "Digital Piano"
+      },
+      "expect": {
+        "key": "usb:0499:160f",
+        "scope": "model",
+        "stable": true,
+        "vendor_id": 1177,
+        "product_id": 5647,
+        "serial_present": false,
+        "collision": false
+      }
+    },
+    {
+      "name": "usb_serial_identity_is_opaque",
+      "identity": {
+        "key": "usb:0499:160f:2f8c1d4e9a7b6c05",
+        "scope": "serial",
+        "stable": true,
+        "vendor_id": 1177,
+        "product_id": 5647,
+        "serial_present": true,
+        "manufacturer": "Yamaha Corporation",
+        "model": "Digital Piano"
+      },
+      "expect": {
+        "key": "usb:0499:160f:2f8c1d4e9a7b6c05",
+        "scope": "serial",
+        "stable": true,
+        "vendor_id": 1177,
+        "product_id": 5647,
+        "serial_present": true,
+        "collision": false
+      }
+    },
+    {
+      "name": "bluetooth_identity_has_no_native_midi_id",
+      "identity": {
+        "key": "bt:aa:bb:cc:dd:ee:ff",
+        "scope": "bluetooth",
+        "stable": true,
+        "model": "WIDI Uhost"
+      },
+      "expect": {
+        "key": "bt:aa:bb:cc:dd:ee:ff",
+        "scope": "bluetooth",
+        "stable": true,
+        "serial_present": false,
+        "collision": false
+      }
+    },
+    {
+      "name": "endpoint_identity_is_not_persistent",
+      "identity": {
+        "key": "endpoint:0f1e2d3c4b5a6978",
+        "scope": "endpoint",
+        "stable": false
+      },
+      "expect": {
+        "key": "endpoint:0f1e2d3c4b5a6978",
+        "scope": "endpoint",
+        "stable": false,
+        "serial_present": false,
+        "collision": false
+      }
+    },
+    {
+      "name": "duplicate_serial_reports_collision",
+      "identity": {
+        "key": "usb:0499:160f:2f8c1d4e9a7b6c05",
+        "scope": "serial",
+        "stable": true,
+        "vendor_id": 1177,
+        "product_id": 5647,
+        "serial_present": true,
+        "collision": true
+      },
+      "expect": {
+        "key": "usb:0499:160f:2f8c1d4e9a7b6c05",
+        "scope": "serial",
+        "stable": true,
+        "serial_present": true,
+        "collision": true
+      }
+    }
+  ],
+  "records": [
+    {
+      "name": "remembered_but_unavailable",
+      "identity": {
+        "key": "usb:0499:160f",
+        "scope": "model",
+        "stable": true,
+        "remembered": true,
+        "name": "Digital Piano",
+        "manufacturer": "Yamaha Corporation",
+        "model": "Digital Piano",
+        "vendor_id": 1177,
+        "product_id": 5647,
+        "serial_present": false,
+        "last_seen_ns": "12345678900",
+        "endpoint_ids": [],
+        "available_endpoints": 0
+      },
+      "expect": {
+        "remembered": true,
+        "available_endpoints": 0
+      }
+    },
+    {
+      "name": "available_endpoint_record",
+      "identity": {
+        "key": "usb:0499:160f",
+        "scope": "model",
+        "stable": true,
+        "remembered": true,
+        "name": "Digital Piano",
+        "last_seen_ns": "12345678900",
+        "endpoint_ids": ["usb:0499:160f#18:bytes"],
+        "available_endpoints": 1
+      },
+      "expect": {
+        "remembered": true,
+        "available_endpoints": 1
+      }
+    }
+  ],
+  "resolutions": [
+    {
+      "name": "single_endpoint_resolves",
+      "state": "resolved",
+      "endpoint_count": 1
+    },
+    {
+      "name": "two_identical_endpoints_are_ambiguous",
+      "state": "ambiguous",
+      "endpoint_count": 2
+    },
+    {
+      "name": "no_endpoint_is_unavailable",
+      "state": "unavailable",
+      "endpoint_count": 0
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "fixture": "ump",
+  "spec_revision": "0.6.0",
+  "cases": [
+    {
+      "name": "midi1_note_on_in_ump",
+      "kind": "transaction",
+      "words": [546323556],
+      "message_type": 2,
+      "size_words": 1,
+      "valid": true,
+      "notes": "0x20903C64 carries MIDI 1.0 note-on through UMP."
+    },
+    {
+      "name": "midi1_system_realtime_clock",
+      "kind": "transaction",
+      "words": [284688384],
+      "message_type": 1,
+      "size_words": 1,
+      "valid": true
+    },
+    {
+      "name": "utility_noop",
+      "kind": "transaction",
+      "words": [0],
+      "message_type": 0,
+      "size_words": 1,
+      "valid": true
+    },
+    {
+      "name": "midi2_note_on",
+      "kind": "transaction",
+      "words": [1083194368, 4294901760],
+      "message_type": 4,
+      "size_words": 2,
+      "valid": true
+    },
+    {
+      "name": "midi2_note_on_channel_10",
+      "kind": "transaction",
+      "words": [1083194468, 4294901760],
+      "message_type": 4,
+      "size_words": 2,
+      "valid": true
+    },
+    {
+      "name": "midi2_note_off",
+      "kind": "transaction",
+      "words": [2156936292, 0],
+      "message_type": 8,
+      "size_words": 2,
+      "valid": true
+    },
+    {
+      "name": "midi2_poly_pressure",
+      "kind": "transaction",
+      "words": [2693807204, 0],
+      "message_type": 10,
+      "size_words": 2,
+      "valid": true
+    },
+    {
+      "name": "midi2_control_change",
+      "kind": "transaction",
+      "words": [2962229092, 0],
+      "message_type": 11,
+      "size_words": 2,
+      "valid": true
+    },
+    {
+      "name": "midi2_program_change",
+      "kind": "transaction",
+      "words": [3221226752, 0],
+      "message_type": 12,
+      "size_words": 2,
+      "valid": true
+    },
+    {
+      "name": "midi2_channel_pressure",
+      "kind": "transaction",
+      "words": [3499102772, 0, 0, 0],
+      "message_type": 13,
+      "size_words": 4,
+      "valid": true
+    },
+    {
+      "name": "midi2_pitch_bend",
+      "kind": "transaction",
+      "words": [3767566336, 0, 0, 0],
+      "message_type": 14,
+      "size_words": 4,
+      "valid": true
+    },
+    {
+      "name": "per_note_management",
+      "kind": "transaction",
+      "words": [4035984384],
+      "message_type": 15,
+      "size_words": 1,
+      "valid": true
+    },
+    {
+      "name": "sysex7_complete_packet",
+      "kind": "transaction",
+      "words": [805535359, 150994944],
+      "message_type": 3,
+      "size_words": 2,
+      "valid": true
+    },
+    {
+      "name": "sysex7_start_and_end",
+      "kind": "transaction",
+      "words": [806780543, 66051, 808649733, 100663296],
+      "message_type": 3,
+      "size_words": 2,
+      "valid": true,
+      "notes": "A complete SysEx7 sequence inside one transaction."
+    },
+    {
+      "name": "sysex8_complete_packet",
+      "kind": "transaction",
+      "words": [1342574882, 860116326, 2005440938, 3150765550],
+      "message_type": 5,
+      "size_words": 4,
+      "valid": true
+    },
+    {
+      "name": "multiple_packets",
+      "kind": "transaction",
+      "words": [546323556, 1083194368, 4294901760],
+      "message_type": 2,
+      "size_words": 1,
+      "valid": true,
+      "notes": "A transaction may carry several complete packets."
+    },
+    {
+      "name": "empty_transaction",
+      "kind": "transaction",
+      "words": [],
+      "valid": false,
+      "reason": "EMPTY"
+    },
+    {
+      "name": "truncated_two_word_packet",
+      "kind": "transaction",
+      "words": [1083194368],
+      "valid": false,
+      "reason": "TRUNCATED_PACKET"
+    },
+    {
+      "name": "truncated_four_word_packet",
+      "kind": "transaction",
+      "words": [3499102772, 0],
+      "valid": false,
+      "reason": "TRUNCATED_PACKET"
+    },
+    {
+      "name": "reserved_message_type",
+      "kind": "transaction",
+      "words": [1610612736],
+      "valid": false,
+      "reason": "RESERVED_MESSAGE_TYPE",
+      "notes": "Message type 0x6 has no defined size and cannot be framed."
+    },
+    {
+      "name": "sysex7_isolated_continuation",
+      "kind": "transaction",
+      "words": [807601157, 100663296],
+      "valid": false,
+      "reason": "SYSEX_SEQUENCE"
+    },
+    {
+      "name": "sysex7_missing_end",
+      "kind": "transaction",
+      "words": [806780543, 66051],
+      "valid": false,
+      "reason": "SYSEX_SEQUENCE"
+    },
+    {
+      "name": "sysex8_missing_end",
+      "kind": "transaction",
+      "words": [1343623458, 860116326, 2005440938, 3150765550],
+      "valid": false,
+      "reason": "SYSEX_SEQUENCE"
+    }
+  ]
+}

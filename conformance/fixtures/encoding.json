@@ -1,0 +1,152 @@
+{
+  "fixture": "encoding",
+  "spec_revision": "0.6.0",
+  "cases": [
+    {
+      "name": "base64_note_on",
+      "kind": "base64_decode",
+      "input": "kDxk",
+      "valid": true,
+      "bytes_hex": "903c64"
+    },
+    {
+      "name": "base64_padded_zeros",
+      "kind": "base64_decode",
+      "input": "kDxkAA==",
+      "valid": true,
+      "bytes_hex": "903c6400"
+    },
+    {
+      "name": "base64_sysex",
+      "kind": "base64_decode",
+      "input": "8H5/CQEA9w==",
+      "valid": true,
+      "bytes_hex": "f07e7f090100f7"
+    },
+    {
+      "name": "base64_ump_two_word_note_on",
+      "kind": "base64_decode",
+      "input": "QJA8AP//AAA=",
+      "valid": true,
+      "bytes_hex": "40903c00ffff0000"
+    },
+    {
+      "name": "base64_incomplete_padding",
+      "kind": "base64_decode",
+      "input": "kDxkA",
+      "valid": false,
+      "reason": "INVALID_BASE64"
+    },
+    {
+      "name": "base64_whitespace",
+      "kind": "base64_decode",
+      "input": "kDxk AA==",
+      "valid": false,
+      "reason": "INVALID_BASE64"
+    },
+    {
+      "name": "base64_non_canonical_trailing_bits",
+      "kind": "base64_decode",
+      "input": "kDx=",
+      "valid": false,
+      "reason": "INVALID_BASE64"
+    },
+    {
+      "name": "base64_url_safe_alphabet",
+      "kind": "base64_decode",
+      "input": "-_8=",
+      "valid": false,
+      "reason": "INVALID_BASE64"
+    },
+    {
+      "name": "base64_encode_note_on",
+      "kind": "base64_encode",
+      "bytes_hex": "903c64",
+      "output": "kDxk"
+    },
+    {
+      "name": "base64_encode_sysex",
+      "kind": "base64_encode",
+      "bytes_hex": "f07e7f090100f7",
+      "output": "8H5/CQEA9w=="
+    },
+    {
+      "name": "ump_word_midi1_note_on",
+      "kind": "ump_word",
+      "hex": "20903C64",
+      "decimal": 546323556
+    },
+    {
+      "name": "ump_word_midi2_note_on_first",
+      "kind": "ump_word",
+      "hex": "40903C00",
+      "decimal": 1083194368
+    },
+    {
+      "name": "ump_word_all_ones",
+      "kind": "ump_word",
+      "hex": "FFFFFFFF",
+      "decimal": 4294967295
+    },
+    {
+      "name": "uint_beyond_double_precision",
+      "kind": "uint_string",
+      "value": "12345678901234569",
+      "canonical": true
+    },
+    {
+      "name": "uint_zero",
+      "kind": "uint_string",
+      "value": "0",
+      "canonical": true
+    },
+    {
+      "name": "uint_leading_zero",
+      "kind": "uint_string",
+      "value": "0042",
+      "canonical": false
+    },
+    {
+      "name": "uint_negative",
+      "kind": "uint_string",
+      "value": "-1",
+      "canonical": false
+    },
+    {
+      "name": "uint_fractional",
+      "kind": "uint_string",
+      "value": "1.5",
+      "canonical": false
+    },
+    {
+      "name": "uint_u64_max",
+      "kind": "uint_string",
+      "value": "18446744073709551615",
+      "canonical": true
+    },
+    {
+      "name": "uint_beyond_u64",
+      "kind": "uint_string",
+      "value": "18446744073709551616",
+      "canonical": false
+    },
+    {
+      "name": "utf8_non_ascii_name",
+      "kind": "utf8",
+      "text": "WIDI Ünïcode – Klavier",
+      "utf8_hex": "5749444920c39c6ec3af636f646520e28093204b6c6176696572"
+    },
+    {
+      "name": "frame_length_counts_utf8_bytes",
+      "kind": "frame_length",
+      "record": "{\"kind\":\"event\",\"event\":\"x\",\"body\":{\"name\":\"Grüße\"}}",
+      "length": 54
+    },
+    {
+      "name": "frame_length_counts_ascii_bytes",
+      "kind": "frame_length",
+      "record": "{\"kind\":\"request\",\"id\":\"1\",\"op\":\"devices.list\",\"body\":{}}",
+      "length": 57
+    }
+  ]
+}

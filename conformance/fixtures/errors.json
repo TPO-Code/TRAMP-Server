@@ -1,0 +1,168 @@
+{
+  "fixture": "errors",
+  "spec_revision": "0.6.0",
+  "codes": [
+    "INVALID_REQUEST",
+    "VERSION_MISMATCH",
+    "UNAUTHORIZED",
+    "PERMISSION_DENIED",
+    "UNKNOWN_DEVICE",
+    "UNKNOWN_PORT",
+    "DEVICE_UNAVAILABLE",
+    "DEVICE_AMBIGUOUS",
+    "DEVICE_BUSY",
+    "STALE_SESSION",
+    "LEASE_EXPIRED",
+    "UNSUPPORTED_FORMAT",
+    "UNSUPPORTED_OPERATION",
+    "METADATA_UNKNOWN",
+    "MALFORMED_MIDI",
+    "BUFFER_OVERFLOW",
+    "RESOURCE_LIMIT",
+    "TIME_IN_PAST",
+    "SCHEDULE_RANGE",
+    "UNKNOWN_WRITE",
+    "TIMEOUT",
+    "CANCELLED",
+    "NATIVE_FAILURE",
+    "WRITE_UNCERTAIN",
+    "DISCONNECTED",
+    "TRANSPORT_FAILURE",
+    "SERVICE_UNAVAILABLE",
+    "INTERNAL_ERROR"
+  ],
+  "cases": [
+    {
+      "name": "invalid_request",
+      "code": "INVALID_REQUEST",
+      "envelope": {
+        "kind": "response",
+        "id": "1",
+        "ok": false,
+        "error": {
+          "code": "INVALID_REQUEST",
+          "message": "port_ids must be a nonempty array",
+          "details": { "field": "port_ids" }
+        }
+      }
+    },
+    {
+      "name": "version_mismatch",
+      "code": "VERSION_MISMATCH",
+      "envelope": {
+        "kind": "response",
+        "id": "1",
+        "ok": false,
+        "error": {
+          "code": "VERSION_MISMATCH",
+          "message": "No common protocol version",
+          "details": { "client_versions": [[2, 0]] }
+        }
+      }
+    },
+    {
+      "name": "device_busy_with_port",
+      "code": "DEVICE_BUSY",
+      "envelope": {
+        "kind": "response",
+        "id": "2",
+        "ok": false,
+        "error": {
+          "code": "DEVICE_BUSY",
+          "message": "Input port is owned by another application",
+          "details": { "device_id": "usb:1", "port_id": "in0" }
+        }
+      }
+    },
+    {
+      "name": "lease_expired",
+      "code": "LEASE_EXPIRED",
+      "envelope": {
+        "kind": "response",
+        "id": "3",
+        "ok": false,
+        "error": {
+          "code": "LEASE_EXPIRED",
+          "message": "Write lease expired",
+          "details": { "lease_id": "lease-1", "port_id": "in0" }
+        }
+      }
+    },
+    {
+      "name": "device_ambiguous",
+      "code": "DEVICE_AMBIGUOUS",
+      "envelope": {
+        "kind": "response",
+        "id": "4",
+        "ok": false,
+        "error": {
+          "code": "DEVICE_AMBIGUOUS",
+          "message": "several endpoints match this identity; choose one explicitly",
+          "details": {
+            "identity_key": "usb:0499:160f",
+            "endpoint_ids": ["usb:0499:160f#17:bytes", "usb:0499:160f#18:bytes"]
+          }
+        }
+      }
+    },
+    {
+      "name": "malformed_midi",
+      "code": "MALFORMED_MIDI",
+      "envelope": {
+        "kind": "response",
+        "id": "4",
+        "ok": false,
+        "error": {
+          "code": "MALFORMED_MIDI",
+          "message": "SysEx is not terminated within the transaction",
+          "details": { "reason": "SYSEX_UNTERMINATED" }
+        }
+      }
+    },
+    {
+      "name": "stale_staged_write",
+      "code": "STALE_SESSION",
+      "envelope": {
+        "kind": "response",
+        "id": "5",
+        "ok": false,
+        "error": {
+          "code": "STALE_SESSION",
+          "message": "Staged write expired",
+          "details": { "write_id": "w-9" }
+        }
+      }
+    },
+    {
+      "name": "write_uncertain",
+      "code": "WRITE_UNCERTAIN",
+      "envelope": {
+        "kind": "event",
+        "event": "write.completed",
+        "body": {
+          "write_id": "w-10",
+          "state": "uncertain",
+          "error": {
+            "code": "WRITE_UNCERTAIN",
+            "message": "Native submission failed after data was handed to the port",
+            "details": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "service_unavailable",
+      "code": "SERVICE_UNAVAILABLE",
+      "envelope": {
+        "kind": "response",
+        "id": "6",
+        "ok": false,
+        "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "TRAMP service is not running",
+          "details": {}
+        }
+      }
+    }
+  ]
+}

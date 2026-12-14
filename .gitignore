@@ -1,3 +1,9 @@
+# Gradle build output and machine-local configuration.
+.gradle/
+build/
+app/build/
+local.properties
+
 # >>> crone shareable configuration >>>
 # Crone: deliberate project configuration lives in .crone/user/ and is
 # shared; everything else in .crone/ is this machine's runtime state and

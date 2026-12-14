@@ -1,0 +1,100 @@
+{
+  "fixture": "framing",
+  "spec_revision": "0.6.0",
+  "cases": [
+    {
+      "name": "single_record",
+      "kind": "stream",
+      "frames_hex": [
+        "000000397b226b696e64223a2272657175657374222c226964223a2231222c226f70223a22646576696365732e6c697374222c22626f6479223a7b7d7d"
+      ],
+      "fragments_hex": [
+        "000000397b226b696e64223a2272657175657374222c226964223a2231222c226f70223a22646576696365732e6c697374222c22626f6479223a7b7d7d"
+      ],
+      "records": [
+        "{\"kind\":\"request\",\"id\":\"1\",\"op\":\"devices.list\",\"body\":{}}"
+      ],
+      "valid": true
+    },
+    {
+      "name": "fragmented_record",
+      "kind": "stream",
+      "frames_hex": [
+        "000000397b226b696e64223a2272657175657374222c226964223a2231222c226f70223a22646576696365732e6c697374222c22626f6479223a7b7d7d"
+      ],
+      "fragments_hex": [
+        "000000397b226b696e64",
+        "223a2272657175657374222c226964223a2231222c226f70223a22646576696365732e6c697374222c22626f6479223a7b7d7d"
+      ],
+      "records": [
+        "{\"kind\":\"request\",\"id\":\"1\",\"op\":\"devices.list\",\"body\":{}}"
+      ],
+      "valid": true
+    },
+    {
+      "name": "coalesced_records",
+      "kind": "stream",
+      "frames_hex": [
+        "000000397b226b696e64223a2272657175657374222c226964223a2231222c226f70223a22646576696365732e6c697374222c22626f6479223a7b7d7d",
+        "0000003c7b226b696e64223a22726573706f6e7365222c226964223a2231222c226f6b223a747275652c22626f6479223a7b2264657669636573223a5b5d7d7d"
+      ],
+      "fragments_hex": [
+        "000000397b226b696e64223a2272657175657374222c226964223a2231222c226f70223a22646576696365732e6c697374222c22626f6479223a7b7d7d0000003c7b226b696e64223a22726573706f6e7365222c226964223a2231222c226f6b223a747275652c22626f6479223a7b2264657669636573223a5b5d7d7d"
+      ],
+      "records": [
+        "{\"kind\":\"request\",\"id\":\"1\",\"op\":\"devices.list\",\"body\":{}}",
+        "{\"kind\":\"response\",\"id\":\"1\",\"ok\":true,\"body\":{\"devices\":[]}}"
+      ],
+      "valid": true
+    },
+    {
+      "name": "split_across_frame_boundary",
+      "kind": "stream",
+      "frames_hex": [
+        "000000397b226b696e64223a2272657175657374222c226964223a2231222c226f70223a22646576696365732e6c697374222c22626f6479223a7b7d7d",
+        "0000003c7b226b696e64223a22726573706f6e7365222c226964223a2231222c226f6b223a747275652c22626f6479223a7b2264657669636573223a5b5d7d7d"
+      ],
+      "fragments_hex": [
+        "000000397b226b696e64223a2272657175657374222c226964223a2231222c226f70223a22646576696365732e6c697374222c22626f6479223a7b7d7d0000003c7b",
+        "226b696e64223a22726573706f6e7365222c226964223a2231222c226f6b223a747275652c22626f6479223a7b2264657669636573223a5b5d7d7d"
+      ],
+      "records": [
+        "{\"kind\":\"request\",\"id\":\"1\",\"op\":\"devices.list\",\"body\":{}}",
+        "{\"kind\":\"response\",\"id\":\"1\",\"ok\":true,\"body\":{\"devices\":[]}}"
+      ],
+      "valid": true
+    },
+    {
+      "name": "non_ascii_record_length",
+      "kind": "stream",
+      "frames_hex": [
+        "000000367b226b696e64223a226576656e74222c226576656e74223a2278222c22626f6479223a7b226e616d65223a224772c3bcc39f65227d7d"
+      ],
+      "records": [
+        "{\"kind\":\"event\",\"event\":\"x\",\"body\":{\"name\":\"Grüße\"}}"
+      ],
+      "valid": true
+    },
+    {
+      "name": "zero_length_frame",
+      "kind": "stream",
+      "frames_hex": ["00000000"],
+      "valid": false,
+      "reason": "ZERO_LENGTH"
+    },
+    {
+      "name": "oversized_frame",
+      "kind": "stream",
+      "frames_hex": ["00040001"],
+      "valid": false,
+      "reason": "OVERSIZED"
+    },
+    {
+      "name": "truncated_frame",
+      "kind": "stream",
+      "fragments_hex": ["000000397b226b696e64"],
+      "valid": false,
+      "reason": "TRUNCATED"
+    }
+  ]
+}

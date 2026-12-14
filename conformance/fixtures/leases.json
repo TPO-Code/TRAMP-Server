@@ -1,0 +1,137 @@
+{
+  "fixture": "leases",
+  "spec_revision": "0.6.0",
+  "examples": {
+    "lease_active": {
+      "lease_id": "lease-example",
+      "handle_id": "handle-example",
+      "port_id": "in0",
+      "direction": "input",
+      "state": "active",
+      "remaining_ms": 3000
+    },
+    "acquire_request": {
+      "handle_id": "handle-example",
+      "port_ids": ["in0", "out0"]
+    },
+    "acquire_response_order": {
+      "request_port_ids": ["in0", "out0"],
+      "leases": [
+        {
+          "lease_id": "lease-a",
+          "handle_id": "handle-example",
+          "port_id": "in0",
+          "direction": "input",
+          "state": "active",
+          "remaining_ms": 3000
+        },
+        {
+          "lease_id": "lease-b",
+          "handle_id": "handle-example",
+          "port_id": "out0",
+          "direction": "output",
+          "state": "active",
+          "remaining_ms": 10000
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "write_lease_expires_without_heartbeat",
+      "kind": "lease_timing",
+      "timers": { "write_idle_ms": 3000, "read_lease_ms": 10000 },
+      "acquire_at_ms": "0",
+      "events": [{ "at_ms": "2000", "type": "heartbeat" }],
+      "expect": { "expired_at_ms": "3000" }
+    },
+    {
+      "name": "write_lease_renewed_by_accepted_write",
+      "kind": "lease_timing",
+      "timers": { "write_idle_ms": 3000 },
+      "acquire_at_ms": "0",
+      "events": [{ "at_ms": "2000", "type": "write.accepted" }],
+      "expect": { "expired_at_ms": "5000" }
+    },
+    {
+      "name": "write_lease_not_renewed_by_status",
+      "kind": "lease_timing",
+      "timers": { "write_idle_ms": 3000 },
+      "acquire_at_ms": "0",
+      "events": [{ "at_ms": "2500", "type": "handle.status" }],
+      "expect": { "expired_at_ms": "3000" }
+    },
+    {
+      "name": "write_lease_retained_by_pending_scheduled_write",
+      "kind": "lease_timing",
+      "timers": { "write_idle_ms": 3000 },
+      "acquire_at_ms": "0",
+      "events": [{ "at_ms": "2000", "type": "write.scheduled_due_at_4000" }],
+      "expect": { "expired_at_ms": "7000" }
+    },
+    {
+      "name": "read_lease_expires_without_heartbeat",
+      "kind": "lease_timing",
+      "timers": { "read_lease_ms": 10000 },
+      "acquire_at_ms": "0",
+      "events": [],
+      "expect": { "expired_at_ms": "10000" }
+    },
+    {
+      "name": "read_lease_renewed_by_heartbeat",
+      "kind": "lease_timing",
+      "timers": { "read_lease_ms": 10000 },
+      "acquire_at_ms": "0",
+      "events": [{ "at_ms": "8000", "type": "heartbeat" }],
+      "expect": { "expired_at_ms": "18000" }
+    },
+    {
+      "name": "read_lease_renewed_by_read_start",
+      "kind": "lease_timing",
+      "timers": { "read_lease_ms": 10000 },
+      "acquire_at_ms": "0",
+      "events": [{ "at_ms": "5000", "type": "read.start" }],
+      "expect": { "expired_at_ms": "15000" }
+    },
+    {
+      "name": "connection_idle_ignores_events",
+      "kind": "lease_timing",
+      "timers": { "connection_idle_ms": 10000 },
+      "acquire_at_ms": "0",
+      "events": [{ "at_ms": "5000", "type": "event.delivered" }],
+      "expect": { "expired_at_ms": "10000" }
+    },
+    {
+      "name": "connection_request_refreshes_idle",
+      "kind": "lease_timing",
+      "timers": { "connection_idle_ms": 10000 },
+      "acquire_at_ms": "0",
+      "events": [{ "at_ms": "9000", "type": "request" }],
+      "expect": { "expired_at_ms": "19000" }
+    },
+    {
+      "name": "staged_write_expires_when_idle",
+      "kind": "staging_timing",
+      "timers": { "staging_idle_ms": 5000, "staging_max_ms": 30000 },
+      "begin_at_ms": "0",
+      "events": [{ "at_ms": "3000", "type": "write.chunk" }],
+      "expect": { "expired_at_ms": "8000" }
+    },
+    {
+      "name": "staged_write_expires_at_max_lifetime",
+      "kind": "staging_timing",
+      "timers": { "staging_idle_ms": 5000, "staging_max_ms": 30000 },
+      "begin_at_ms": "0",
+      "events": [
+        { "at_ms": "4000", "type": "write.chunk" },
+        { "at_ms": "8000", "type": "write.chunk" },
+        { "at_ms": "12000", "type": "write.chunk" },
+        { "at_ms": "16000", "type": "write.chunk" },
+        { "at_ms": "20000", "type": "write.chunk" },
+        { "at_ms": "24000", "type": "write.chunk" },
+        { "at_ms": "28000", "type": "write.chunk" }
+      ],
+      "expect": { "expired_at_ms": "30000" }
+    }
+  ]
+}

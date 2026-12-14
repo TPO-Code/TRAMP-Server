@@ -1,0 +1,147 @@
+{
+  "fixture": "envelope",
+  "spec_revision": "0.6.0",
+  "cases": [
+    {
+      "name": "request_devices_list",
+      "kind": "record",
+      "record": "{\"kind\":\"request\",\"id\":\"1\",\"op\":\"devices.list\",\"body\":{}}",
+      "valid": true
+    },
+    {
+      "name": "request_write_immediate",
+      "kind": "record",
+      "record": "{\"kind\":\"request\",\"id\":\"21\",\"op\":\"write.send\",\"body\":{\"handle_id\":\"h1\",\"port_id\":\"in0\",\"format\":\"midi1_bytes\",\"bytes\":\"kDxk\",\"at_ns\":null}}",
+      "valid": true
+    },
+    {
+      "name": "response_ok",
+      "kind": "record",
+      "record": "{\"kind\":\"response\",\"id\":\"1\",\"ok\":true,\"body\":{\"devices\":[]}}",
+      "valid": true
+    },
+    {
+      "name": "response_error",
+      "kind": "record",
+      "record": "{\"kind\":\"response\",\"id\":\"17\",\"ok\":false,\"error\":{\"code\":\"DEVICE_BUSY\",\"message\":\"Input port occupied\",\"details\":{}}}",
+      "valid": true
+    },
+    {
+      "name": "event_device_changed",
+      "kind": "record",
+      "record": "{\"kind\":\"event\",\"event\":\"device.changed\",\"body\":{\"revision\":\"7\",\"device\":{\"id\":\"usb:1\"}}}",
+      "valid": true
+    },
+    {
+      "name": "event_midi_data_ump",
+      "kind": "record",
+      "record": "{\"kind\":\"event\",\"event\":\"midi.data\",\"body\":{\"stream_id\":\"s1\",\"sequence\":\"1\",\"timestamp_ns\":\"12345678900\",\"format\":\"ump\",\"words\":[546323556]}}",
+      "valid": true
+    },
+    {
+      "name": "duplicate_key",
+      "kind": "record",
+      "record": "{\"kind\":\"request\",\"id\":\"1\",\"op\":\"devices.list\",\"body\":{},\"op\":\"device.get\"}",
+      "valid": false,
+      "reason": "DUPLICATE_KEY"
+    },
+    {
+      "name": "unterminated_object",
+      "kind": "record",
+      "record": "{\"kind\":\"request\"",
+      "valid": false,
+      "reason": "MALFORMED_JSON"
+    },
+    {
+      "name": "trailing_garbage",
+      "kind": "record",
+      "record": "{\"kind\":\"event\",\"event\":\"x\",\"body\":{}}x",
+      "valid": false,
+      "reason": "MALFORMED_JSON"
+    },
+    {
+      "name": "invalid_utf8",
+      "kind": "record",
+      "record_hex": "7b226b696e64223a226576656e74222c226576656e74223a22c328227d",
+      "valid": false,
+      "reason": "INVALID_UTF8"
+    },
+    {
+      "name": "fractional_number",
+      "kind": "record",
+      "record": "{\"kind\":\"request\",\"id\":\"1\",\"op\":\"x\",\"body\":{\"n\":1.5}}",
+      "valid": false,
+      "reason": "NON_INTEGER_NUMBER"
+    },
+    {
+      "name": "exponent_number",
+      "kind": "record",
+      "record": "{\"kind\":\"request\",\"id\":\"1\",\"op\":\"x\",\"body\":{\"n\":1e3}}",
+      "valid": false,
+      "reason": "NON_INTEGER_NUMBER"
+    },
+    {
+      "name": "non_object_envelope",
+      "kind": "record",
+      "record": "[]",
+      "valid": false,
+      "reason": "INVALID_ENVELOPE"
+    },
+    {
+      "name": "unknown_kind",
+      "kind": "record",
+      "record": "{\"kind\":\"blob\",\"id\":\"1\"}",
+      "valid": false,
+      "reason": "UNKNOWN_KIND"
+    },
+    {
+      "name": "request_without_id",
+      "kind": "record",
+      "record": "{\"kind\":\"request\",\"op\":\"devices.list\",\"body\":{}}",
+      "valid": false,
+      "reason": "MISSING_FIELD"
+    },
+    {
+      "name": "request_empty_id",
+      "kind": "record",
+      "record": "{\"kind\":\"request\",\"id\":\"\",\"op\":\"devices.list\",\"body\":{}}",
+      "valid": false,
+      "reason": "INVALID_ENVELOPE"
+    },
+    {
+      "name": "request_without_body",
+      "kind": "record",
+      "record": "{\"kind\":\"request\",\"id\":\"1\",\"op\":\"devices.list\"}",
+      "valid": false,
+      "reason": "MISSING_FIELD"
+    },
+    {
+      "name": "response_without_ok",
+      "kind": "record",
+      "record": "{\"kind\":\"response\",\"id\":\"1\"}",
+      "valid": false,
+      "reason": "MISSING_FIELD"
+    },
+    {
+      "name": "failed_response_without_error",
+      "kind": "record",
+      "record": "{\"kind\":\"response\",\"id\":\"1\",\"ok\":false}",
+      "valid": false,
+      "reason": "MISSING_FIELD"
+    },
+    {
+      "name": "error_without_code",
+      "kind": "record",
+      "record": "{\"kind\":\"response\",\"id\":\"1\",\"ok\":false,\"error\":{\"message\":\"no code\"}}",
+      "valid": false,
+      "reason": "MISSING_FIELD"
+    },
+    {
+      "name": "event_without_name",
+      "kind": "record",
+      "record": "{\"kind\":\"event\",\"body\":{}}",
+      "valid": false,
+      "reason": "MISSING_FIELD"
+    }
+  ]
+}
